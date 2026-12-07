@@ -1,0 +1,6 @@
+{
+  "name": "ÁURA AVENUE",
+  "description": "Premium curated luxury marketplace featuring artisanal horology, fine fragrance, acoustic engineering, leather goods, express Cash on Delivery, and Gemini 4 Neon product video analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

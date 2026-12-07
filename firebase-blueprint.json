@@ -1,0 +1,602 @@
+{
+  "entities": {
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global storefront branding, logo configuration, announcement bar, and hero copy persisted in Google Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Brand wordmark shown in header and footer."
+        },
+        "logoPreset": {
+          "type": "string",
+          "enum": ["crest", "arch", "seal"],
+          "maxLength": 20,
+          "description": "Selected geometric monogram emblem."
+        },
+        "customLogoUrl": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Optional compressed data URL or HTTPS URL for custom store logo."
+        },
+        "announcementEn": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Top announcement copy in English."
+        },
+        "announcementBn": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Top announcement copy in Bengali."
+        },
+        "heroHeadlineEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Hero section primary headline in English."
+        },
+        "heroHeadlineBn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Hero section primary headline in Bengali."
+        },
+        "heroSubcopyEn": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Hero section supporting copy in English."
+        },
+        "heroSubcopyBn": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Hero section supporting copy in Bengali."
+        },
+        "heroSlides": {
+          "type": "array",
+          "description": "Bounded list (1 to 8) of editorial hero slideshow images and captions."
+        },
+        "aboutTitleEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "About section heading in English."
+        },
+        "aboutTitleBn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "About section heading in Bengali."
+        },
+        "aboutStoryEn": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "About brand story copy in English."
+        },
+        "aboutStoryBn": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "About brand story copy in Bengali."
+        },
+        "aboutLocation": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Atelier / flagship address line."
+        },
+        "aboutPhone": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Store concierge phone and hours."
+        },
+        "restrictEditToAdmins": {
+          "type": "boolean",
+          "description": "When true, hides inline storefront Edit icons from non-admin visitors."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "storeName",
+        "logoPreset",
+        "announcementEn",
+        "announcementBn",
+        "heroHeadlineEn",
+        "heroHeadlineBn",
+        "heroSubcopyEn",
+        "heroSubcopyBn",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Curated marketplace product item including dresses, horology, fragrance, audio, leather, and living objects.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Product title in English."
+        },
+        "nameBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Product title in Bengali."
+        },
+        "atelier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Maker or atelier origin."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["apparel", "horology", "fragrance", "audio", "leather", "living"],
+          "maxLength": 32,
+          "description": "Catalog category identifier."
+        },
+        "priceBdt": {
+          "type": "number",
+          "description": "Unit price in Bangladeshi Taka (BDT)."
+        },
+        "compareAtBdt": {
+          "type": "number",
+          "description": "Optional original price in BDT."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Average rating between 0 and 5."
+        },
+        "reviewCount": {
+          "type": "integer",
+          "description": "Total number of reviews."
+        },
+        "stock": {
+          "type": "integer",
+          "description": "Available inventory count."
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Stock status label."
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Image path, HTTPS URL, or compressed image data URL."
+        },
+        "svgKind": {
+          "type": "string",
+          "enum": ["eyewear", "carafe", "cashmere", "deskclock"],
+          "maxLength": 32,
+          "description": "Architectural SVG illustration preset when no photo is set."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Detailed English description."
+        },
+        "descriptionBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Detailed Bengali description."
+        },
+        "variants": {
+          "type": "array",
+          "description": "Bounded list (1 to 10) of product color/edition variants, each with id, label, priceDelta, optional swatchHex, and optional compressed image URL/dataUrl (maxLength 130000)."
+        },
+        "specs": {
+          "type": "array",
+          "description": "Bounded list (0 to 12) of specification label-value pairs."
+        },
+        "deliveryNote": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Courier and warranty note."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created or updated the product."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "nameBn",
+        "atelier",
+        "category",
+        "priceBdt",
+        "rating",
+        "reviewCount",
+        "stock",
+        "description",
+        "descriptionBn",
+        "variants",
+        "specs",
+        "deliveryNote",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer review belonging to a product subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "authorUid",
+        "author",
+        "city",
+        "rating",
+        "date",
+        "comment",
+        "createdAt"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer purchase order containing isolated PII (name, phone, delivery address) accessible only to the order owner or verified store admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Quality Inspected", "Dispatched", "Delivered"],
+          "maxLength": 32
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "address": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "bKash / Nagad", "Card"],
+          "maxLength": 24
+        },
+        "subtotalBdt": {
+          "type": "number"
+        },
+        "shippingBdt": {
+          "type": "number"
+        },
+        "discountBdt": {
+          "type": "number"
+        },
+        "totalBdt": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 25) of purchased product line items."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "status",
+        "customerName",
+        "phone",
+        "city",
+        "address",
+        "postalCode",
+        "paymentMethod",
+        "subtotalBdt",
+        "shippingBdt",
+        "discountBdt",
+        "totalBdt",
+        "items",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified store administrator role record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "EditRequest": {
+      "title": "EditRequest",
+      "description": "User request to be granted store editing permission, reviewed by the store owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "note", "status", "createdAt"]
+    },
+    "AuthorizedEmail": {
+      "title": "AuthorizedEmail",
+      "description": "Google Account (Gmail) and name granted direct store editor access by the store owner.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "StoreFile": {
+      "title": "StoreFile",
+      "description": "Preserved store file, product photo, brand logo, document, or store backup persisted in Google Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["brand-asset", "product-media", "document", "backup"],
+          "maxLength": 32
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 750000
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedByEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mimeType",
+        "sizeBytes",
+        "category",
+        "dataUrl",
+        "uploadedBy",
+        "uploadedByEmail",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Global store branding & logo document (main). Publicly readable for storefront rendering; writable only by verified admins."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalog of luxury products and dresses. Publicly readable; writable only by verified admins."
+    },
+    "/products/{productId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Subcollection of customer reviews scoped to a parent product."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer orders containing PII. Strictly readable only by ownerUid or verified admin; creatable by verified users for themselves."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "RBAC admin registry by UID."
+    },
+    "/editorEmails/{emailId}": {
+      "schema": { "$ref": "#/entities/AuthorizedEmail" },
+      "description": "RBAC editor allowlist keyed by lowercase Gmail address."
+    },
+    "/editRequests/{uid}": {
+      "schema": { "$ref": "#/entities/EditRequest" },
+      "description": "Pending and reviewed store editor permission requests."
+    },
+    "/storeFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/StoreFile" },
+      "description": "Admin-managed Google Cloud File Vault storing preserved media, documents, and catalog backups."
+    }
+  }
+}
