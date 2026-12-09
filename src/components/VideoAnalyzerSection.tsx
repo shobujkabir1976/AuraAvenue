@@ -287,18 +287,18 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
   return (
     <section
       id="video-studio"
-      className="bg-[#FDF1F4]/60 border-b border-[#F3C6D6]"
+      className="bg-[#FFF1F6] border-b border-[#F2BDD2]"
     >
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-14 lg:py-20">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#C2255C] font-semibold mb-2">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#A8721A] font-semibold mb-2">
               Buyer & Seller Intelligence
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#6E1E3F]">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#5C0A2B]">
               {t.studioTitle}
             </h2>
-            <p className="mt-2 text-sm sm:text-[15px] text-[#7A5C69] max-w-2xl">
+            <p className="mt-2 text-sm sm:text-[15px] text-[#7A5163] max-w-2xl">
               {t.studioSubtitle}
             </p>
           </div>
@@ -311,9 +311,9 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
               className="btn-luxury-secondary px-4 py-2.5 text-xs whitespace-nowrap shrink-0 min-h-[42px]"
             >
               {isGeneratingClip ? (
-                <Loader2 className="w-4 h-4 animate-spin text-[#C2255C]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#C81D5E]" />
               ) : (
-                <Film className="w-4 h-4 text-[#C2255C]" />
+                <Film className="w-4 h-4 text-[#C8922E]" />
               )}
               <span>
                 {t.generateSampleVideo}: {featuredProduct.name.split(" ").slice(0, 2).join(" ")}
@@ -324,7 +324,7 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Video Uploader, Preview & Controls */}
-          <div className="lg:col-span-5 bg-white border border-[#F3C6D6] rounded-xl p-6 space-y-5">
+          <div className="lg:col-span-5 bg-white border border-[#E8A9C3] rounded-xl p-6 space-y-5 shadow-xs">
             <input
               ref={fileInputRef}
               type="file"
@@ -334,7 +334,7 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
             />
 
             <div className="space-y-3">
-              <div className="aspect-video w-full bg-[#2A1821] rounded-md overflow-hidden border border-[#F3C6D6]">
+              <div className="aspect-video w-full bg-[#2A0614] rounded-md overflow-hidden border border-[#E8A9C3]">
                 <video
                   ref={videoRef}
                   src={videoUrl}
@@ -353,17 +353,17 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                       key={chap.ts}
                       type="button"
                       onClick={() => seekToTimestamp(chap.ts)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#FDF1F4] border border-[#F3C6D6] text-[#6E1E3F] rounded hover:border-[#C2255C] hover:bg-[#FCE4EC] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#FFF5F8] border border-[#E8B1C7] text-[#5C0A2B] rounded hover:border-[#C8922E] hover:bg-[#FFEAF2] transition-colors cursor-pointer"
                     >
-                      <span className="font-mono text-[#C2255C]">{chap.ts}</span>
+                      <span className="font-mono text-[#C81D5E]">{chap.ts}</span>
                       <span>{language === "bn" ? chap.labelBn : chap.labelEn}</span>
                     </button>
                   ))}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A5C69]">
-                <span className="truncate font-medium text-[#2A1821]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A5163]">
+                <span className="truncate font-medium text-[#2D0A18]">
                   {isUsingShowcase
                     ? language === "bn"
                       ? "ÁURA AVENUE প্রোডাক্ট শোকেস ভিডিও (HD)"
@@ -375,16 +375,16 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                     <a
                       href={PRODUCT_SHOWCASE_VIDEO_URL}
                       download="aura-avenue-product-showcase.mp4"
-                      className="inline-flex items-center gap-1 text-[#6E1E3F] hover:text-[#C2255C] font-medium"
+                      className="inline-flex items-center gap-1 text-[#5C0A2B] hover:text-[#C81D5E] font-medium"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      <Download className="w-3.5 h-3.5 text-[#C8922E]" />
                       <span>{language === "bn" ? "ডাউনলোড" : "Download MP4"}</span>
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={handleUseBuiltInShowcase}
-                      className="underline text-[#6E1E3F] hover:text-[#C2255C] cursor-pointer"
+                      className="underline text-[#5C0A2B] hover:text-[#C81D5E] cursor-pointer"
                     >
                       {language === "bn" ? "শোকেস ভিডিও" : "Showcase video"}
                     </button>
@@ -392,7 +392,7 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 underline text-[#C2255C] hover:text-[#6E1E3F] cursor-pointer"
+                    className="inline-flex items-center gap-1 underline text-[#C81D5E] hover:text-[#5C0A2B] cursor-pointer"
                   >
                     <Upload className="w-3 h-3" />
                     <span>{language === "bn" ? "নিজের ভিডিও আপলোড" : "Upload video"}</span>
@@ -403,10 +403,10 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
 
             {/* Focus Segmented Selector */}
             <div>
-              <label className="block text-xs font-medium text-[#6E1E3F] mb-2">
+              <label className="block text-xs font-medium text-[#5C0A2B] mb-2">
                 {t.focusLabel}
               </label>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#FCE4EC] rounded-md">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#FFEAF2] border border-[#F2BDD2] rounded-md">
                 {(
                   [
                     { id: "comprehensive", label: t.focusComprehensive },
@@ -420,8 +420,8 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                     onClick={() => setFocusArea(opt.id)}
                     className={`py-2 px-2 text-[11px] sm:text-xs font-medium rounded transition-colors cursor-pointer truncate ${
                       focusArea === opt.id
-                        ? "bg-white text-[#6E1E3F] shadow-xs"
-                        : "text-[#7A5C69] hover:text-[#6E1E3F]"
+                        ? "bg-white text-[#5C0A2B] shadow-xs"
+                        : "text-[#7A5163] hover:text-[#5C0A2B]"
                     }`}
                   >
                     {opt.label}
@@ -437,7 +437,7 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder={t.questionPlaceholder}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#F3C6D6] rounded-md text-[#2A1821] placeholder:text-[#9E7D8B] focus:border-[#C2255C] focus:outline-none"
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E8A9C3] rounded-md text-[#2D0A18] placeholder:text-[#9E7D8B] focus:border-[#C81D5E] focus:outline-none"
               />
             </div>
 
@@ -477,28 +477,28 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
           </div>
 
           {/* Right: Structured Video Analysis Report */}
-          <div className="lg:col-span-7 bg-white border border-[#F3C6D6] rounded-xl p-6 sm:p-8 min-h-[400px]">
+          <div className="lg:col-span-7 bg-white border border-[#E8A9C3] rounded-xl p-6 sm:p-8 min-h-[400px] shadow-xs">
             {isAnalyzing ? (
               <div className="space-y-5 animate-pulse">
-                <div className="h-4 w-32 bg-[#FCE4EC] rounded" />
-                <div className="h-7 w-2/3 bg-[#FCE4EC] rounded" />
-                <div className="h-16 w-full bg-[#FDF1F4] rounded" />
+                <div className="h-4 w-32 bg-[#FFEAF2] rounded" />
+                <div className="h-7 w-2/3 bg-[#FFEAF2] rounded" />
+                <div className="h-16 w-full bg-[#FFF5F8] rounded" />
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="h-24 bg-[#FDF1F4] rounded" />
-                  <div className="h-24 bg-[#FDF1F4] rounded" />
+                  <div className="h-24 bg-[#FFF5F8] rounded" />
+                  <div className="h-24 bg-[#FFF5F8] rounded" />
                 </div>
-                <div className="h-28 bg-[#FDF1F4] rounded" />
+                <div className="h-28 bg-[#FFF5F8] rounded" />
               </div>
             ) : result ? (
               <div className="space-y-6">
-                <div className="pb-4 border-b border-[#F3C6D6]">
-                  <div className="text-xs uppercase tracking-[0.16em] text-[#C2255C] font-semibold">
+                <div className="pb-4 border-b border-[#F2BDD2]">
+                  <div className="text-xs uppercase tracking-[0.16em] text-[#A8721A] font-semibold">
                     {result.category}
                   </div>
-                  <h3 className="mt-1 font-serif text-2xl font-semibold text-[#6E1E3F]">
+                  <h3 className="mt-1 font-serif text-2xl font-semibold text-[#5C0A2B]">
                     {result.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4A4A4A]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4A2535]">
                     {result.summary}
                   </p>
                 </div>
@@ -506,10 +506,10 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                 {/* Key Moments */}
                 {result.keyMoments.length > 0 && (
                   <div>
-                    <h4 className="text-xs uppercase tracking-[0.14em] text-[#7A5C69] font-semibold mb-3">
+                    <h4 className="text-xs uppercase tracking-[0.14em] text-[#7A5163] font-semibold mb-3">
                       Key Timestamps Observed
                     </h4>
-                    <div className="divide-y divide-[#FDF1F4] border border-[#F3C6D6] rounded-md">
+                    <div className="divide-y divide-[#FFF5F8] border border-[#E8B1C7] rounded-md">
                       {result.keyMoments.map((moment, idx) => (
                         <div
                           key={idx}
@@ -518,16 +518,16 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => seekToTimestamp(moment.timestamp)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FDF1F4] hover:bg-[#C2255C] hover:text-white text-[#6E1E3F] font-mono text-xs rounded transition-colors shrink-0 self-start cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FFF5F8] hover:bg-[#C81D5E] hover:text-white text-[#5C0A2B] border border-[#E8B1C7] font-mono text-xs rounded transition-colors shrink-0 self-start cursor-pointer"
                           >
                             <Clock className="w-3 h-3" />
                             <span>{moment.timestamp}</span>
                           </button>
                           <div className="text-sm">
-                            <p className="font-medium text-[#2A1821]">
+                            <p className="font-medium text-[#2D0A18]">
                               {moment.observation}
                             </p>
-                            <p className="text-xs text-[#7A5C69] mt-0.5">
+                            <p className="text-xs text-[#7A5163] mt-0.5">
                               {moment.significance}
                             </p>
                           </div>
@@ -539,28 +539,28 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
 
                 {/* Craftsmanship & Specifications */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 bg-[#FDF1F4] border border-[#F3C6D6] rounded-md space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6E1E3F]">
-                      <ShieldCheck className="w-4 h-4 text-[#C2255C]" />
+                  <div className="p-4 bg-[#FFF5F8] border border-[#E8B1C7] rounded-md space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#5C0A2B]">
+                      <ShieldCheck className="w-4 h-4 text-[#C8922E]" />
                       <span>Craft & Condition</span>
                     </div>
-                    <p className="text-xs leading-relaxed text-[#4A4A4A]">
+                    <p className="text-xs leading-relaxed text-[#4A2535]">
                       {result.qualityAndAuthenticity.craftsmanshipNotes}
                     </p>
-                    <p className="text-xs leading-relaxed text-[#7A5C69]">
+                    <p className="text-xs leading-relaxed text-[#7A5163]">
                       {result.qualityAndAuthenticity.conditionAssessment}
                     </p>
                   </div>
 
-                  <div className="p-4 bg-[#FDF1F4] border border-[#F3C6D6] rounded-md">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#6E1E3F] mb-2">
+                  <div className="p-4 bg-[#FFF5F8] border border-[#E8B1C7] rounded-md">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#5C0A2B] mb-2">
                       Specifications Detected
                     </div>
                     <dl className="space-y-1.5 text-xs">
                       {result.specificationsDetected.map((spec, idx) => (
                         <div key={idx} className="flex justify-between gap-2">
-                          <dt className="text-[#7A5C69]">{spec.label}</dt>
-                          <dd className="text-[#2A1821] font-medium text-right">
+                          <dt className="text-[#7A5163]">{spec.label}</dt>
+                          <dd className="text-[#2D0A18] font-medium text-right">
                             {spec.detail}
                           </dd>
                         </div>
@@ -572,13 +572,13 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                 {/* Pros & Considerations */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="space-y-1.5">
-                    <div className="font-semibold text-[#6E1E3F] uppercase tracking-wider">
+                    <div className="font-semibold text-[#5C0A2B] uppercase tracking-wider">
                       Highlights
                     </div>
-                    <ul className="space-y-1 text-[#4A4A4A]">
+                    <ul className="space-y-1 text-[#4A2535]">
                       {result.pros.map((pro, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C2255C] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C81D5E] shrink-0 mt-0.5" />
                           <span>{pro}</span>
                         </li>
                       ))}
@@ -586,13 +586,13 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="font-semibold text-[#6E1E3F] uppercase tracking-wider">
+                    <div className="font-semibold text-[#5C0A2B] uppercase tracking-wider">
                       Things to Verify
                     </div>
-                    <ul className="space-y-1 text-[#4A4A4A]">
+                    <ul className="space-y-1 text-[#4A2535]">
                       {result.considerations.map((item, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
-                          <span className="text-[#C2255C] font-bold">·</span>
+                          <span className="text-[#C8922E] font-bold">·</span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -600,8 +600,8 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#6E1E3F] text-white rounded-md">
-                  <div className="text-[11px] uppercase tracking-[0.16em] text-[#F9A8C6] mb-1">
+                <div className="p-4 bg-gradient-to-br from-[#5C0A2B] to-[#7A103B] border border-[#DFB256]/45 text-white rounded-md">
+                  <div className="text-[11px] uppercase tracking-[0.16em] text-[#E8C06A] mb-1">
                     Curator Verdict
                   </div>
                   <p className="text-sm leading-relaxed">{result.buyerVerdict}</p>
@@ -609,11 +609,11 @@ export const VideoAnalyzerSection: React.FC<VideoAnalyzerSectionProps> = ({
               </div>
             ) : (
               <div className="h-full min-h-[340px] flex flex-col items-center justify-center text-center px-4">
-                <Film className="w-9 h-9 text-[#E6A9BE] mb-3" />
-                <h3 className="font-serif text-xl font-semibold text-[#6E1E3F]">
+                <Film className="w-9 h-9 text-[#C8922E] mb-3" />
+                <h3 className="font-serif text-xl font-semibold text-[#5C0A2B]">
                   Ready for Video Inspection
                 </h3>
-                <p className="mt-2 text-sm text-[#7A5C69] max-w-md">
+                <p className="mt-2 text-sm text-[#7A5163] max-w-md">
                   Attach a product video on the left—or click “Create Sample Studio Clip”—then run analysis to extract frame-by-frame timestamps, material specs, and buyer takeaways.
                 </p>
               </div>

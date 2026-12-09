@@ -96,20 +96,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         ];
 
   return (
-    <section className="bg-gradient-to-b from-[#FDF1F4] via-[#FFF8FA] to-white border-b border-[#F3C6D6]">
+    <section className="bg-gradient-to-b from-[#FFCFE0] via-[#FFEAF2] to-[#FFF5F8] border-b border-[#F2BDD2]">
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-8 pb-12 lg:pt-14 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div className="lg:col-span-5 flex flex-col justify-between py-2 lg:py-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-[#C2255C] font-semibold mb-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#A8721A] font-semibold mb-4">
                 {language === "bn"
                   ? `সিগনেচার বুটিক · ${t.proprietorCredit}`
                   : `Signature Elegance · ${t.proprietorCredit}`}
               </p>
-              <h1 className="font-serif text-[clamp(2.4rem,4.2vw,3.9rem)] leading-[1.08] font-semibold text-[#6E1E3F] tracking-tight">
+              <h1 className="font-serif text-[clamp(2.4rem,4.2vw,3.9rem)] leading-[1.08] font-semibold text-[#5C0A2B] tracking-tight">
                 {headline}
               </h1>
-              <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[#4A4A4A] max-w-md">
+              <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[#522437] max-w-md">
                 {subcopy}
               </p>
             </div>
@@ -134,9 +134,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A5C69] pt-4 border-t border-[#F3C6D6]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7D4B60] pt-4 border-t border-[#F2BDD2]">
                 <span>{t.heroTrustLine}</span>
-                <span className="font-semibold text-[#6E1E3F]">
+                <span className="font-semibold text-[#5C0A2B]">
                   Prop: Nishat Tasnim
                 </span>
               </div>
@@ -146,7 +146,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Right Editorial Slideshow Carousel */}
           <div className="lg:col-span-7">
             <div
-              className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-full min-h-[290px] lg:min-h-[450px] rounded-xl overflow-hidden bg-gradient-to-br from-[#FCE4EC] via-[#FDF1F4] to-[#F3C6D6] border border-[#F3C6D6] shadow-sm select-none group"
+              className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-full min-h-[290px] lg:min-h-[450px] rounded-xl overflow-hidden bg-gradient-to-br from-[#FFD6E5] via-[#FFEBF2] to-[#F7C5D8] border border-[#E8A9C3] shadow-sm select-none group"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               onTouchStart={(e) => {
@@ -248,9 +248,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               )}
 
               {/* Bottom Contrast Scrim + Slide Caption + Indicator Dots */}
-              <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#2A0B18]/80 via-[#2A0B18]/35 to-transparent px-5 pt-10 pb-4 flex items-end justify-between gap-4">
+              <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#38061B]/85 via-[#38061B]/35 to-transparent px-5 pt-10 pb-4 flex items-end justify-between gap-4">
                 <div className="min-w-0 text-white">
-                  <div className="text-[11px] font-mono tabular-nums text-[#F9A8C6] tracking-wider">
+                  <div className="text-[11px] font-mono tabular-nums text-[#E8C06A] tracking-wider">
                     0{safeActiveSlide + 1} / 0{slideCount}
                   </div>
                   <p className="font-serif text-sm sm:text-base font-medium text-white truncate">
@@ -280,7 +280,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                           onClick={() => setActiveSlide(idx)}
                           className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                             selected
-                              ? "w-6 bg-[#C2255C] ring-1 ring-white/80"
+                              ? "w-6 bg-[#DFB256] ring-1 ring-white/85"
                               : "w-2 bg-white/65 hover:bg-white"
                           }`}
                         />
@@ -294,17 +294,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* 4-Pillar Trust Strip */}
-        <div className="mt-10 pt-8 border-t border-[#F3C6D6] grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="mt-10 pt-8 border-t border-[#F2BDD2] grid grid-cols-2 lg:grid-cols-4 gap-6">
           {pillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <div key={pillar.title} className="flex items-start gap-3">
-                <Icon className="w-4 h-4 text-[#C2255C] shrink-0 mt-0.5" />
+                <Icon className="w-4 h-4 text-[#C8922E] shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs sm:text-sm font-semibold text-[#6E1E3F]">
+                  <div className="text-xs sm:text-sm font-semibold text-[#5C0A2B]">
                     {pillar.title}
                   </div>
-                  <div className="text-xs text-[#7A5C69] mt-0.5">
+                  <div className="text-xs text-[#7D4B60] mt-0.5">
                     {pillar.desc}
                   </div>
                 </div>

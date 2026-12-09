@@ -60,7 +60,7 @@ service cloud.firestore {
           'storeName', 'logoPreset', 'customLogoUrl', 'announcementEn', 'announcementBn',
           'heroHeadlineEn', 'heroHeadlineBn', 'heroSubcopyEn', 'heroSubcopyBn',
           'heroSlides', 'aboutTitleEn', 'aboutTitleBn', 'aboutStoryEn', 'aboutStoryBn',
-          'aboutLocation', 'aboutPhone', 'restrictEditToAdmins', 'updatedBy', 'updatedAt'
+          'aboutLocation', 'aboutPhone', 'whatsappNumber', 'aboutImageUrl', 'restrictEditToAdmins', 'updatedBy', 'updatedAt'
         ]) &&
         data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80 &&
         data.logoPreset is string && data.logoPreset in ['crest', 'arch', 'seal'] && data.logoPreset.size() <= 20 &&
@@ -88,6 +88,8 @@ service cloud.firestore {
         (!('aboutStoryBn' in data) || (data.aboutStoryBn is string && data.aboutStoryBn.size() <= 1500)) &&
         (!('aboutLocation' in data) || (data.aboutLocation is string && data.aboutLocation.size() <= 200)) &&
         (!('aboutPhone' in data) || (data.aboutPhone is string && data.aboutPhone.size() <= 120)) &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 30)) &&
+        (!('aboutImageUrl' in data) || (data.aboutImageUrl is string && data.aboutImageUrl.size() <= 450000)) &&
         (!('restrictEditToAdmins' in data) || data.restrictEditToAdmins is bool) &&
         data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
         data.updatedAt is timestamp && data.updatedAt == request.time;
@@ -109,7 +111,7 @@ service cloud.firestore {
         data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
         data.nameBn is string && data.nameBn.size() >= 1 && data.nameBn.size() <= 160 &&
         data.atelier is string && data.atelier.size() >= 1 && data.atelier.size() <= 120 &&
-        data.category is string && data.category in ['apparel', 'horology', 'fragrance', 'audio', 'leather', 'living'] && data.category.size() <= 32 &&
+        data.category is string && data.category in ['apparel', 'makeup', 'skincare', 'fragrance', 'electronics', 'leather', 'horology', 'audio', 'living'] && data.category.size() <= 32 &&
         (data.priceBdt is int || data.priceBdt is float) && data.priceBdt >= 0 &&
         (!('compareAtBdt' in data) || ((data.compareAtBdt is int || data.compareAtBdt is float) && data.compareAtBdt >= 0)) &&
         (data.rating is int || data.rating is float) && data.rating >= 0 && data.rating <= 5 &&
@@ -264,7 +266,7 @@ service cloud.firestore {
           'storeName', 'logoPreset', 'customLogoUrl', 'announcementEn', 'announcementBn',
           'heroHeadlineEn', 'heroHeadlineBn', 'heroSubcopyEn', 'heroSubcopyBn',
           'heroSlides', 'aboutTitleEn', 'aboutTitleBn', 'aboutStoryEn', 'aboutStoryBn',
-          'aboutLocation', 'aboutPhone', 'restrictEditToAdmins', 'updatedBy', 'updatedAt'
+          'aboutLocation', 'aboutPhone', 'whatsappNumber', 'aboutImageUrl', 'restrictEditToAdmins', 'updatedBy', 'updatedAt'
         ]) &&
         isAdmin();
       allow delete: if false;

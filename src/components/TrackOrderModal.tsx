@@ -67,25 +67,25 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
       aria-modal="true"
       aria-label={t.trackOrderTitle}
     >
-      <div className="bg-white w-full max-w-xl rounded-xl border border-[#F3C6D6] shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 bg-[#FDF1F4] border-b border-[#F3C6D6] flex items-center justify-between">
-          <h2 className="font-serif text-xl font-semibold text-[#6E1E3F]">
+      <div className="bg-white w-full max-w-xl rounded-xl border border-[#E8A9C3] shadow-2xl overflow-hidden">
+        <div className="px-6 py-4 bg-[#FFEAF2] border-b border-[#F2BDD2] flex items-center justify-between">
+          <h2 className="font-serif text-xl font-semibold text-[#5C0A2B]">
             {t.trackOrderTitle}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close order tracker"
-            className="p-2 text-[#7A5C69] hover:text-[#6E1E3F] rounded-md hover:bg-[#FCE4EC] cursor-pointer"
+            className="p-2 text-[#7A5163] hover:text-[#5C0A2B] rounded-md hover:bg-[#FFD6E5] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-6 space-y-6">
-          <div className="p-3 bg-[#FDF1F4] border border-[#F3C6D6] rounded-md flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 min-w-0 text-[#6E1E3F]">
-              <Cloud className="w-4 h-4 text-[#C2255C] shrink-0" />
+          <div className="p-3 bg-[#FFF5F8] border border-[#E8B1C7] rounded-md flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 min-w-0 text-[#5C0A2B]">
+              <Cloud className="w-4 h-4 text-[#C8922E] shrink-0" />
               <span className="truncate">
                 {user
                   ? language === "bn"
@@ -100,7 +100,7 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
               <button
                 type="button"
                 onClick={() => void onSignInGoogle()}
-                className="px-2.5 py-1.5 bg-[#6E1E3F] text-white text-[11px] font-medium rounded whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-luxury-secondary px-3 py-1.5 text-[11px] whitespace-nowrap shrink-0"
               >
                 Google Sign-In
               </button>
@@ -109,18 +109,18 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
 
           <form onSubmit={handleLookup} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#7A5C69] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#7A5163] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.trackOrderPlaceholder}
-                className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-[#F3C6D6] rounded-md focus:border-[#C2255C] focus:outline-none font-mono"
+                className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E8A9C3] rounded-md focus:border-[#C81D5E] focus:outline-none font-mono"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 bg-[#C2255C] text-white text-xs font-semibold rounded-md hover:bg-[#A81D4E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-luxury-primary px-4 py-2.5 text-xs whitespace-nowrap shrink-0"
             >
               {t.trackOrderBtn}
             </button>
@@ -129,7 +129,7 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
           {/* Recent Orders quick buttons */}
           {orders.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[#7A5C69]">Recent:</span>
+              <span className="text-[#7A5163]">Recent:</span>
               {orders.slice(0, 4).map((ord) => (
                 <button
                   key={ord.id}
@@ -141,8 +141,8 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded font-mono border transition-colors cursor-pointer ${
                     selectedOrder?.id === ord.id
-                      ? "bg-[#6E1E3F] text-white border-[#6E1E3F]"
-                      : "bg-[#FDF1F4] text-[#6E1E3F] border-[#F3C6D6] hover:border-[#C2255C]"
+                      ? "bg-[#5C0A2B] text-white border-[#DFB256]/70"
+                      : "bg-[#FFF5F8] text-[#5C0A2B] border-[#E8B1C7] hover:border-[#C8922E]"
                   }`}
                 >
                   #{ord.id}
@@ -152,27 +152,27 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
           )}
 
           {notFound && (
-            <div className="p-4 bg-[#FDF1F4] border border-[#F3C6D6] rounded-md text-sm text-[#4A4A4A]">
+            <div className="p-4 bg-[#FFF5F8] border border-[#E8B1C7] rounded-md text-sm text-[#4A2535]">
               No order matched <span className="font-mono">#{query.replace(/^#/, "")}</span>. Try{" "}
               <span className="font-mono">#AA-1041</span> or place a new order.
             </div>
           )}
 
           {selectedOrder && (
-            <div className="bg-[#FDF1F4]/60 border border-[#F3C6D6] rounded-md p-5 space-y-5">
+            <div className="bg-[#FFF5F8] border border-[#E8B1C7] rounded-md p-5 space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="font-mono text-xs text-[#C2255C] font-semibold">
+                  <div className="font-mono text-xs text-[#C81D5E] font-semibold">
                     Order #{selectedOrder.id}
                   </div>
-                  <h3 className="text-base font-semibold text-[#6E1E3F] mt-0.5">
+                  <h3 className="text-base font-semibold text-[#5C0A2B] mt-0.5">
                     {selectedOrder.customerName} · {selectedOrder.city}
                   </h3>
-                  <p className="text-xs text-[#7A5C69]">
+                  <p className="text-xs text-[#7A5163]">
                     {selectedOrder.address} · {selectedOrder.paymentMethod}
                   </p>
                 </div>
-                <Package className="w-5 h-5 text-[#C2255C] shrink-0" />
+                <Package className="w-5 h-5 text-[#C8922E] shrink-0" />
               </div>
 
               {/* Timeline */}
@@ -183,14 +183,14 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
                     <div key={st} className="space-y-1.5">
                       <div
                         className={`h-1.5 rounded-full ${
-                          completed ? "bg-[#C2255C]" : "bg-[#F3C6D6]"
+                          completed ? "bg-gradient-to-r from-[#C81D5E] to-[#C8922E]" : "bg-[#F2BDD2]"
                         }`}
                       />
-                      <div className="flex items-center gap-1 text-[11px] font-medium text-[#6E1E3F]">
+                      <div className="flex items-center gap-1 text-[11px] font-medium text-[#5C0A2B]">
                         {completed && (
-                          <CheckCircle2 className="w-3 h-3 text-[#C2255C] shrink-0" />
+                          <CheckCircle2 className="w-3 h-3 text-[#C81D5E] shrink-0" />
                         )}
-                        <span className={completed ? "text-[#6E1E3F]" : "text-[#9E7D8B]"}>
+                        <span className={completed ? "text-[#5C0A2B]" : "text-[#9E7D8B]"}>
                           {st}
                         </span>
                       </div>
@@ -200,18 +200,18 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
               </div>
 
               {/* Itemized Receipt */}
-              <div className="pt-3 border-t border-[#F3C6D6] space-y-1.5 text-xs">
+              <div className="pt-3 border-t border-[#F2BDD2] space-y-1.5 text-xs">
                 {selectedOrder.items.map((item, idx) => (
-                  <div key={idx} className="flex justify-between text-[#4A4A4A]">
+                  <div key={idx} className="flex justify-between text-[#4A2535]">
                     <span>
                       {item.quantity}× {item.name} ({item.variantLabel})
                     </span>
-                    <span className="tabular-nums font-medium text-[#2A1821]">
+                    <span className="tabular-nums font-medium text-[#2D0A18]">
                       {formatBdt(item.unitPriceBdt * item.quantity)}
                     </span>
                   </div>
                 ))}
-                <div className="pt-2 border-t border-[#F3C6D6] flex justify-between font-semibold text-sm text-[#6E1E3F] tabular-nums">
+                <div className="pt-2 border-t border-[#F2BDD2] flex justify-between font-semibold text-sm text-[#5C0A2B] tabular-nums">
                   <span>Total</span>
                   <span>{formatBdt(selectedOrder.totalBdt)}</span>
                 </div>

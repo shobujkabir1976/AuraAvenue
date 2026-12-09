@@ -27,6 +27,8 @@ export interface StoreSettings {
   aboutStoryBn?: string;
   aboutLocation?: string;
   aboutPhone?: string;
+  whatsappNumber?: string;
+  aboutImageUrl?: string;
   restrictEditToAdmins?: boolean;
 }
 
@@ -99,10 +101,13 @@ export interface StaffAdminSummary {
 export type CategoryId =
   | "all"
   | "apparel"
-  | "horology"
+  | "makeup"
+  | "skincare"
   | "fragrance"
-  | "audio"
+  | "electronics"
   | "leather"
+  | "horology"
+  | "audio"
   | "living";
 
 export type SvgIllustrationKind =

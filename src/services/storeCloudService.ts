@@ -150,6 +150,12 @@ function serializeStoreSettings(settings: StoreSettings, uid: string) {
   if (settings.aboutPhone !== undefined) {
     payload.aboutPhone = clampString(settings.aboutPhone, 120);
   }
+  if (settings.whatsappNumber !== undefined) {
+    payload.whatsappNumber = clampString(settings.whatsappNumber, 30);
+  }
+  if (settings.aboutImageUrl && settings.aboutImageUrl.trim().length > 0) {
+    payload.aboutImageUrl = settings.aboutImageUrl.trim().slice(0, 450000);
+  }
   return payload;
 }
 
@@ -187,9 +193,17 @@ function serializeProduct(product: Product, uid: string) {
       clampString(product.name, 160) ||
       'নতুন পণ্য',
     atelier: clampString(product.atelier, 120) || 'ÁURA Atelier',
-    category: ['apparel', 'horology', 'fragrance', 'audio', 'leather', 'living'].includes(
-      product.category
-    )
+    category: [
+      'apparel',
+      'makeup',
+      'skincare',
+      'fragrance',
+      'electronics',
+      'leather',
+      'horology',
+      'audio',
+      'living',
+    ].includes(product.category)
       ? product.category
       : 'apparel',
     priceBdt: Math.max(0, Number(product.priceBdt) || 0),
@@ -258,6 +272,10 @@ export async function fetchStoreSettingsFromCloud(): Promise<StoreSettings | nul
     if (typeof data.aboutStoryBn === 'string') result.aboutStoryBn = data.aboutStoryBn;
     if (typeof data.aboutLocation === 'string') result.aboutLocation = data.aboutLocation;
     if (typeof data.aboutPhone === 'string') result.aboutPhone = data.aboutPhone;
+    if (typeof data.whatsappNumber === 'string') result.whatsappNumber = data.whatsappNumber;
+    if (typeof data.aboutImageUrl === 'string' && data.aboutImageUrl.trim().length > 0) {
+      result.aboutImageUrl = data.aboutImageUrl;
+    }
     return result;
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);

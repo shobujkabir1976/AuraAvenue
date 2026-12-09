@@ -57,6 +57,11 @@ import { CartDrawer } from "./components/CartDrawer";
 import { TrackOrderModal } from "./components/TrackOrderModal";
 import { AtelierFooter } from "./components/AtelierFooter";
 import { EditStoreModal } from "./components/EditStoreModal";
+import { MessageCircle } from "lucide-react";
+import {
+  DEFAULT_WHATSAPP_NUMBER,
+  buildWhatsAppUrl,
+} from "./utils/contactLinks";
 
 const CART_STORAGE_KEY = "aura_avenue_cart_v1";
 const ORDERS_STORAGE_KEY = "aura_avenue_orders_v1";
@@ -64,6 +69,8 @@ const PRODUCTS_STORAGE_KEY = "aura_avenue_products_v1";
 const SETTINGS_STORAGE_KEY = "aura_avenue_settings_v1";
 const CLOUD_SEEDED_KEY = "aura_avenue_cloud_seeded_v1";
 const LOGO_UPGRADE_KEY = "aura_avenue_signature_logo_v1";
+const CATEGORIES_UPGRADE_KEY = "aura_avenue_categories_v2";
+const CATALOG_EXPANSION_KEY = "aura_avenue_global_brand_v5";
 
 const DEFAULT_STORE_SETTINGS: StoreSettings = {
   storeName: "ÁURA AVENUE",
@@ -76,6 +83,7 @@ const DEFAULT_STORE_SETTINGS: StoreSettings = {
   heroSubcopyEn: TRANSLATIONS.en.heroSubcopy,
   heroSubcopyBn: TRANSLATIONS.bn.heroSubcopy,
   heroSlides: HERO_SLIDES,
+  whatsappNumber: DEFAULT_WHATSAPP_NUMBER,
   restrictEditToAdmins: true,
 };
 
@@ -102,7 +110,35 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>(() => {
     try {
       const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
-      return saved ? normalizeProductList(JSON.parse(saved)) : INITIAL_PRODUCTS;
+      const parsed: Product[] = saved
+        ? normalizeProductList(JSON.parse(saved))
+        : INITIAL_PRODUCTS;
+      let nextList = parsed;
+      if (!localStorage.getItem(CATEGORIES_UPGRADE_KEY)) {
+        nextList = nextList.map((p) => {
+          if (p.id === "aura-serum-05" && p.category === "fragrance") {
+            return { ...p, category: "skincare" as const };
+          }
+          if (p.id === "aura-audio-03" && p.category === "audio") {
+            return { ...p, category: "electronics" as const };
+          }
+          if (p.id === "aura-clock-09" && p.category === "horology") {
+            return { ...p, category: "electronics" as const };
+          }
+          if (p.id === "aura-cashmere-08" && p.category === "living") {
+            return { ...p, category: "apparel" as const };
+          }
+          return p;
+        });
+        localStorage.setItem(CATEGORIES_UPGRADE_KEY, "1");
+      }
+      if (!localStorage.getItem(CATALOG_EXPANSION_KEY)) {
+        const existingIds = new Set(nextList.map((p) => p.id));
+        const additions = INITIAL_PRODUCTS.filter((p) => !existingIds.has(p.id));
+        nextList = normalizeProductList([...nextList, ...additions]);
+        localStorage.setItem(CATALOG_EXPANSION_KEY, "1");
+      }
+      return nextList;
     } catch {
       return INITIAL_PRODUCTS;
     }
@@ -195,8 +231,8 @@ export default function App() {
           cloudCatalogEmptyRef.current = true;
         }
 
+        const deletedSet = new Set(serverStore?.deletedProductIds ?? []);
         if (serverStore) {
-          const deletedSet = new Set(serverStore.deletedProductIds ?? []);
           const serverMap = new Map(
             (serverStore.products ?? []).map((p) => [p.id, p])
           );
@@ -207,11 +243,32 @@ export default function App() {
           const addedOnServer = (serverStore.products ?? []).filter(
             (p) => !existingIds.has(p.id) && !deletedSet.has(p.id)
           );
-          if (merged.length > 0 || addedOnServer.length > 0) {
-            setProducts(normalizeProductList([...addedOnServer, ...merged]));
+          const mergedWithServerIds = new Set([
+            ...existingIds,
+            ...addedOnServer.map((p) => p.id),
+          ]);
+          const newCatalogItems = INITIAL_PRODUCTS.filter(
+            (p) => !mergedWithServerIds.has(p.id) && !deletedSet.has(p.id)
+          );
+          if (
+            merged.length > 0 ||
+            addedOnServer.length > 0 ||
+            newCatalogItems.length > 0
+          ) {
+            setProducts(
+              normalizeProductList([
+                ...addedOnServer,
+                ...merged,
+                ...newCatalogItems,
+              ])
+            );
           }
         } else if (cloudProducts && cloudProducts.length > 0) {
-          setProducts(normalizeProductList(cloudProducts));
+          const cloudIds = new Set(cloudProducts.map((p) => p.id));
+          const newCatalogItems = INITIAL_PRODUCTS.filter(
+            (p) => !cloudIds.has(p.id)
+          );
+          setProducts(normalizeProductList([...cloudProducts, ...newCatalogItems]));
         }
       } catch {
         // Store continues smoothly with local data if offline or uninitialized
@@ -351,13 +408,23 @@ export default function App() {
     const q = searchQuery.trim().toLowerCase();
     const list = products.filter((p) => {
       const matchesCategory =
-        selectedCategory === "all" || p.category === selectedCategory;
+        selectedCategory === "all" ||
+        p.category === selectedCategory ||
+        (selectedCategory === "electronics" &&
+          (p.category === "audio" || p.category === "horology")) ||
+        (selectedCategory === "apparel" && p.category === "living");
       const matchesQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.nameBn.toLowerCase().includes(q) ||
         p.atelier.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q);
+        p.description.toLowerCase().includes(q) ||
+        p.descriptionBn.toLowerCase().includes(q) ||
+        p.specs.some(
+          (s) =>
+            s.label.toLowerCase().includes(q) ||
+            s.value.toLowerCase().includes(q)
+        );
       return matchesCategory && matchesQuery;
     });
 
@@ -376,22 +443,31 @@ export default function App() {
   const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const addToBag = (productId: string, variantId: string, quantity = 1) => {
+    const prod = products.find((p) => p.id === productId);
+    if (!prod || prod.stock <= 0) {
+      setToastMessage(
+        language === "bn" ? "দুঃখিত, এই পণ্যটির স্টক শেষ" : "Sorry, this item is out of stock"
+      );
+      return;
+    }
     setCart((prev) => {
       const idx = prev.findIndex(
         (item) => item.productId === productId && item.variantId === variantId
       );
       if (idx >= 0) {
         const next = [...prev];
-        next[idx] = { ...next[idx], quantity: next[idx].quantity + quantity };
+        next[idx] = {
+          ...next[idx],
+          quantity: Math.min(prod.stock, next[idx].quantity + quantity),
+        };
         return next;
       }
-      return [...prev, { productId, variantId, quantity }];
+      return [...prev, { productId, variantId, quantity: Math.min(prod.stock, quantity) }];
     });
-    const prod = products.find((p) => p.id === productId);
     setToastMessage(
       language === "bn"
-        ? `${prod?.nameBn ?? "পণ্য"} ব্যাগে যোগ করা হয়েছে`
-        : `${prod?.name ?? "Item"} added to bag`
+        ? `${prod.nameBn} ব্যাগে যোগ করা হয়েছে`
+        : `${prod.name} added to bag`
     );
   };
 
@@ -401,6 +477,7 @@ export default function App() {
 
   // Direct Buy Now from any catalog card -> opens Drawer directly at Checkout step
   const handleDirectBuyNow = (product: Product, variantId?: string) => {
+    if (product.stock <= 0) return;
     const defaultVariantId = variantId || product.variants[0]?.id || "";
     setCart((prev) => {
       const exists = prev.some(
@@ -423,6 +500,8 @@ export default function App() {
     variantId: string,
     quantity: number
   ) => {
+    const prod = products.find((p) => p.id === productId);
+    if (!prod || prod.stock <= 0) return;
     addToBag(productId, variantId, quantity);
     setActiveProduct(null);
     setBagInitialStep("checkout");
@@ -434,11 +513,13 @@ export default function App() {
     variantId: string,
     delta: number
   ) => {
+    const prod = products.find((p) => p.id === productId);
+    const maxStock = prod ? Math.max(1, prod.stock) : 99;
     setCart((prev) =>
       prev
         .map((item) =>
           item.productId === productId && item.variantId === variantId
-            ? { ...item, quantity: item.quantity + delta }
+            ? { ...item, quantity: Math.min(maxStock, item.quantity + delta) }
             : item
         )
         .filter((item) => item.quantity > 0)
@@ -467,6 +548,25 @@ export default function App() {
       await createOrderInCloud(newOrder, user);
     }
     await submitOrderToServer(newOrder).catch(() => {});
+    const qtyByProductId = new Map<string, number>();
+    for (const item of orderData.items) {
+      qtyByProductId.set(
+        item.productId,
+        (qtyByProductId.get(item.productId) ?? 0) + item.quantity
+      );
+    }
+    setProducts((prev) =>
+      prev.map((prod) => {
+        const orderedQty = qtyByProductId.get(prod.id);
+        if (!orderedQty) return prod;
+        const remaining = Math.max(0, prod.stock - orderedQty);
+        return {
+          ...prod,
+          stock: remaining,
+          tag: remaining === 0 ? "Out of Stock" : prod.tag,
+        };
+      })
+    );
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
     setToastMessage(
@@ -785,6 +885,8 @@ export default function App() {
         <ProductDetailModal
           product={activeProduct}
           language={language}
+          whatsappNumber={storeSettings.whatsappNumber}
+          aboutPhone={storeSettings.aboutPhone}
           canEditStore={canEditStore}
           onClose={() => setActiveProduct(null)}
           onAddToBag={(pid, vid, qty) => {
@@ -878,11 +980,26 @@ export default function App() {
         />
       )}
 
+      <a
+        href={buildWhatsAppUrl(
+          storeSettings.whatsappNumber,
+          storeSettings.aboutPhone,
+          `Hello ${storeSettings.storeName}, I would like to inquire or place an order.`
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={language === "bn" ? "WhatsApp কল করুন" : "WhatsApp Call"}
+        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#128C7E] hover:bg-[#0E7468] text-white text-xs sm:text-sm font-semibold shadow-lg border border-[#DFB256]/70 transition-transform hover:-translate-y-0.5"
+      >
+        <MessageCircle className="w-4 h-4 shrink-0" />
+        <span>{language === "bn" ? "WhatsApp কল" : "WhatsApp Call"}</span>
+      </a>
+
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-3 bg-[#6E1E3F] text-white text-xs sm:text-sm font-medium rounded-md shadow-lg border border-[#8B2A52]"
+          className="fixed bottom-5 right-5 z-50 px-4 py-3 bg-[#5C0A2B] text-white text-xs sm:text-sm font-medium rounded-md shadow-lg border border-[#DFB256]/60"
         >
           {toastMessage}
         </div>

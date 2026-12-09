@@ -86,6 +86,16 @@
           "maxLength": 120,
           "description": "Store concierge phone and hours."
         },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "WhatsApp call & concierge number (international format e.g. +8801711004821)."
+        },
+        "aboutImageUrl": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Optional custom image data URL or HTTPS URL for the About section."
+        },
         "restrictEditToAdmins": {
           "type": "boolean",
           "description": "When true, hides inline storefront Edit icons from non-admin visitors."
@@ -147,7 +157,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["apparel", "horology", "fragrance", "audio", "leather", "living"],
+          "enum": ["apparel", "makeup", "skincare", "fragrance", "electronics", "leather", "horology", "audio", "living"],
           "maxLength": 32,
           "description": "Catalog category identifier."
         },

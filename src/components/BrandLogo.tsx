@@ -21,26 +21,31 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 }) => {
   if (customLogoUrl) {
     const isDark = surface === "dark";
-    const width = Math.round(size * 1.5);
     return (
-      <img
-        src={customLogoUrl}
-        alt={`${storeName} logo`}
-        referrerPolicy="no-referrer"
-        style={{ width, height: size }}
-        className={`rounded-lg object-contain bg-[#FFD9E7] shrink-0 shadow-xs border ${
-          isDark ? "border-[#F9A8C6]/50" : "border-[#F3C6D6]"
+      <div
+        style={{ width: size, height: size }}
+        className={`rounded-full overflow-hidden bg-[#FFC6DC] shrink-0 flex items-center justify-center shadow-xs ${
+          isDark
+            ? "ring-1 ring-[#DFB256]/70"
+            : "ring-1 ring-[#DFB256]/55"
         }`}
-      />
+      >
+        <img
+          src={customLogoUrl}
+          alt={`${storeName} logo`}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-contain scale-[1.08]"
+        />
+      </div>
     );
   }
 
   const isDark = surface === "dark";
-  const frameStroke = isDark ? "#F9A8C6" : "#6E1E3F";
-  const innerStroke = isDark ? "#FCE4EC" : "#C9A84C";
-  const roseAccent = isDark ? "#F9A8C6" : "#C2255C";
-  const emblemFill = isDark ? "#4A1229" : "#FDF1F4";
-  const glyphStroke = isDark ? "#FFFFFF" : "#6E1E3F";
+  const frameStroke = isDark ? "#F9A8C6" : "#5C0A2B";
+  const innerStroke = isDark ? "#FFE4EE" : "#C8922E";
+  const roseAccent = isDark ? "#F9A8C6" : "#C81D5E";
+  const emblemFill = isDark ? "#4A0A24" : "#FFEAF2";
+  const glyphStroke = isDark ? "#FFFFFF" : "#5C0A2B";
 
   if (preset === "arch") {
     return (
@@ -219,11 +224,11 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
   return (
     <span className={`inline-flex flex-col leading-none select-none ${sizeClass}`}>
       <span className="font-serif font-semibold uppercase whitespace-nowrap">
-        <span className={isDark ? "text-white" : "text-[#6E1E3F]"}>{firstWord}</span>
+        <span className={isDark ? "text-white" : "text-[#5C0A2B]"}>{firstWord}</span>
         {restWords && (
           <>
             {" "}
-            <span className={isDark ? "text-[#F9A8C6]" : "text-[#C2255C]"}>
+            <span className={isDark ? "text-[#FFD1E2]" : "text-[#C81D5E]"}>
               {restWords}
             </span>
           </>
@@ -233,8 +238,8 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
         aria-hidden="true"
         className={`mt-1 h-[1.5px] w-full rounded-full ${
           isDark
-            ? "bg-gradient-to-r from-[#F9A8C6] via-[#C9A84C] to-transparent"
-            : "bg-gradient-to-r from-[#6E1E3F] via-[#C2255C] to-[#C9A84C]/60"
+            ? "bg-gradient-to-r from-[#DFB256] via-[#FFD1E2] to-transparent"
+            : "bg-gradient-to-r from-[#5C0A2B] via-[#C81D5E] to-[#C8922E]"
         }`}
       />
     </span>

@@ -126,12 +126,16 @@ const EDITABLE_CATEGORIES: Array<{
   labelEn: string;
   labelBn: string;
 }> = [
-  { id: "apparel", labelEn: "Dresses & Attire", labelBn: "ড্রেস কালেকশন" },
-  { id: "horology", labelEn: "Horology", labelBn: "ঘড়ি" },
-  { id: "fragrance", labelEn: "Fragrance & Care", labelBn: "সুগন্ধি ও স্কিনকেয়ার" },
-  { id: "audio", labelEn: "Audio & Tech", labelBn: "অডিও ও টেক" },
+  { id: "apparel", labelEn: "Fashion & Dresses", labelBn: "ফ্যাশন ও ড্রেস" },
+  { id: "makeup", labelEn: "Makeup & Cosmetics", labelBn: "মেকআপ ও কসমেটিকস" },
+  { id: "skincare", labelEn: "Skin Care", labelBn: "স্কিন কেয়ার" },
+  { id: "fragrance", labelEn: "Perfumes & Fragrances", labelBn: "পারফিউম ও ফ্র্যাগ্র্যান্স" },
+  {
+    id: "electronics",
+    labelEn: "Electronics & Computer Accessories",
+    labelBn: "ইলেকট্রনিক্স ও কম্পিউটার",
+  },
   { id: "leather", labelEn: "Leather & Eyewear", labelBn: "লেদার ও আইওয়্যার" },
-  { id: "living", labelEn: "Living Objects", labelBn: "লিভিং অবজেক্টস" },
 ];
 
 function createEmptyProduct(): Product {
@@ -245,6 +249,7 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
   const [fileError, setFileError] = useState<string | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const aboutImgInputRef = useRef<HTMLInputElement>(null);
   const productImgInputRef = useRef<HTMLInputElement>(null);
   const vaultFileInputRef = useRef<HTMLInputElement>(null);
   const restoreBackupInputRef = useRef<HTMLInputElement>(null);
@@ -260,18 +265,21 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
     }
   }, [user, requestName]);
 
+  const productsRef = useRef(products);
+  productsRef.current = products;
+
   useEffect(() => {
     if (!isOpen) return;
     setActiveTab(initialTab);
     if (initialProductId) {
-      const found = products.find((p) => p.id === initialProductId);
+      const found = productsRef.current.find((p) => p.id === initialProductId);
       if (found) {
         setIsCreatingNew(false);
         setSelectedId(found.id);
         setProductDraft(ensureFiveColorVariants(found));
       }
     }
-  }, [isOpen, initialTab, initialProductId, products]);
+  }, [isOpen, initialTab, initialProductId]);
 
   useEffect(() => {
     if (isOpen && !prevIsAdminRef.current && isAdmin) {
@@ -387,6 +395,47 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
         );
         setStoreFiles((prev) => [saved, ...prev]);
       }
+    } catch {
+      // ignore invalid file
+    }
+  };
+
+  const handleAboutImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const compressed = await compressImageToDataUrl(file, 960, 140000);
+      setBrandDraft((prev) => ({ ...prev, aboutImageUrl: compressed }));
+      if (user && user.emailVerified && isAdmin) {
+        const saved = await uploadStoreFileToCloud(
+          {
+            name: file.name || "about-banner.jpg",
+            mimeType: "image/jpeg",
+            dataUrl: compressed,
+            category: "brand-asset",
+          },
+          user
+        );
+        setStoreFiles((prev) => [saved, ...prev]);
+      } else if (customAdminSession?.token) {
+        const saved = await uploadStoreFileToServer(
+          {
+            name: file.name || "about-banner.jpg",
+            mimeType: "image/jpeg",
+            dataUrl: compressed,
+            category: "brand-asset",
+          },
+          customAdminSession.token,
+          null
+        );
+        setStoreFiles((prev) => [saved, ...prev]);
+      }
+      setSavedFeedback(
+        isBn
+          ? "অ্যাবাউট ছবি আপলোড হয়েছে — নিচে সেভ করুন"
+          : "About image updated — click Save to publish"
+      );
     } catch {
       // ignore invalid file
     }
@@ -511,6 +560,21 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
         productDraft.description.trim() ||
         "প্রিমিয়াম কালেকশন।"
       ).slice(0, 1200),
+      specs: (productDraft.specs ?? [])
+        .map((s) => ({
+          label: s.label.trim().slice(0, 80),
+          value: s.value.trim().slice(0, 160),
+        }))
+        .filter((s) => s.label.length > 0 || s.value.length > 0)
+        .slice(0, 12)
+        .map((s) => ({
+          label: s.label || "Detail",
+          value: s.value || "-",
+        })),
+      deliveryNote: (
+        productDraft.deliveryNote?.trim() ||
+        "Express Dhaka courier · Cash on Delivery available"
+      ).slice(0, 240),
       variants: (productDraft.variants.length > 0
         ? productDraft.variants
         : DEFAULT_FIVE_COLORS
@@ -2531,7 +2595,7 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
                         : "Choose a signature emblem preset or upload your own logo mark."}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2.5 px-3.5 py-2 bg-white border border-[#F3C6D6] rounded-md">
+                  <div className="flex items-center gap-2.5 px-3.5 py-2 bg-gradient-to-r from-[#FFC4D9] via-[#FFD6E5] to-[#FFC8DC] border border-[#DFB256]/55 rounded-md">
                     <BrandLogo
                       preset={brandDraft.logoPreset}
                       customLogoUrl={brandDraft.customLogoUrl}
@@ -3040,14 +3104,92 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
                 <div>
                   <h3 className="text-sm font-semibold text-[#6E1E3F]">
                     {isBn
-                      ? "অ্যাবাউট সেকশন (About Us Content)"
+                      ? "অ্যাবাউট সেকশন (About Us Content & Image)"
                       : "About Us Section & Boutique Info"}
                   </h3>
                   <p className="text-xs text-[#7A5C69] mt-0.5">
                     {isBn
-                      ? "আপনার বুটিকের পরিচিতি, গল্প, ঠিকানা ও যোগাযোগের সময় পরিবর্তন করুন।"
-                      : "Customize your About heading, brand story, showroom location, and concierge contact line."}
+                      ? "আপনার বুটিকের অ্যাবাউট ছবি, পরিচিতি, গল্প, ঠিকানা ও যোগাযোগের সময় পরিবর্তন করুন।"
+                      : "Customize your About section image, heading, brand story, showroom location, and concierge contact line."}
                   </p>
+                </div>
+
+                {/* About Image Picker */}
+                <div className="p-3.5 bg-white border border-[#F3C6D6] rounded-md flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="w-32 aspect-[3/2] rounded-md overflow-hidden border border-[#E8A9C3] bg-[#FFC6DC] shrink-0">
+                    <img
+                      src={
+                        brandDraft.aboutImageUrl?.trim() ||
+                        brandDraft.customLogoUrl?.trim() ||
+                        SIGNATURE_LOGO_URL
+                      }
+                      alt="About preview"
+                      className={`w-full h-full ${
+                        brandDraft.aboutImageUrl?.trim()
+                          ? "object-cover"
+                          : "object-contain"
+                      }`}
+                    />
+                  </div>
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <div className="text-xs font-semibold text-[#5C0A2B]">
+                      {isBn
+                        ? "অ্যাবাউট সেকশনের ছবি"
+                        : "About Section Image"}
+                    </div>
+                    <input
+                      ref={aboutImgInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAboutImageUpload}
+                      className="hidden"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => aboutImgInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFF5F8] border border-[#F3C6D6] rounded text-xs font-medium text-[#5C0A2B] hover:border-[#C2255C] cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5 text-[#C2255C]" />
+                        <span>
+                          {isBn ? "নতুন ছবি আপলোড করুন" : "Upload About Photo"}
+                        </span>
+                      </button>
+                      {brandDraft.aboutImageUrl?.trim() && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBrandDraft((prev) => ({
+                              ...prev,
+                              aboutImageUrl: undefined,
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-[#F3C6D6] rounded text-[11px] font-medium text-[#991B1B] hover:bg-[#FFF5F8] cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>
+                            {isBn ? "লোগো ছবিতে ফিরে যান" : "Use Store Logo"}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={brandDraft.aboutImageUrl ?? ""}
+                      onChange={(e) =>
+                        setBrandDraft((prev) => ({
+                          ...prev,
+                          aboutImageUrl: e.target.value,
+                        }))
+                      }
+                      placeholder={
+                        isBn
+                          ? "অথবা ছবির লিংক দিন (ফাঁকা রাখলে স্টোর লোগো দেখাবে)"
+                          : "Or paste image URL (leave blank to show store logo)"
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs bg-[#FFF9FB] border border-[#F3C6D6] rounded focus:border-[#C2255C] focus:outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3128,7 +3270,7 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-[#2A1821] mb-1">
                       {isBn ? "বুটিকের ঠিকানা" : "Boutique Address / Location"}
@@ -3160,8 +3302,26 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
                           aboutPhone: e.target.value,
                         }))
                       }
-                      placeholder="+880 1XXX-XXXXXX · Sat–Thu, 10 AM – 8 PM"
+                      placeholder="+880 1711-004821 · Sat–Thu, 10 AM – 8 PM"
                       maxLength={120}
+                      className="w-full px-3 py-2 text-sm bg-white border border-[#F3C6D6] rounded-md focus:border-[#C2255C] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#2A1821] mb-1">
+                      {isBn ? "WhatsApp কল নম্বর" : "WhatsApp Call Number"}
+                    </label>
+                    <input
+                      type="tel"
+                      value={brandDraft.whatsappNumber ?? ""}
+                      onChange={(e) =>
+                        setBrandDraft((prev) => ({
+                          ...prev,
+                          whatsappNumber: e.target.value,
+                        }))
+                      }
+                      placeholder="+880 1711-004821"
+                      maxLength={30}
                       className="w-full px-3 py-2 text-sm bg-white border border-[#F3C6D6] rounded-md focus:border-[#C2255C] focus:outline-none"
                     />
                   </div>
@@ -3351,7 +3511,14 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
                       Category
                     </label>
                     <select
-                      value={productDraft.category}
+                      value={
+                        productDraft.category === "audio" ||
+                        productDraft.category === "horology"
+                          ? "electronics"
+                          : productDraft.category === "living"
+                          ? "apparel"
+                          : productDraft.category
+                      }
                       onChange={(e) =>
                         setProductDraft((prev) => ({
                           ...prev,
@@ -3708,6 +3875,156 @@ export const EditStoreModal: React.FC<EditStoreModalProps> = ({
                           ...prev,
                           descriptionBn: e.target.value,
                         }))
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#F3C6D6] rounded-md focus:border-[#C2255C] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Product Specifications (বৈশিষ্ট্য) Editor */}
+                <div className="p-4 bg-[#FFF5F8] border border-[#F3C6D6] rounded-lg space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-semibold text-[#5C0A2B]">
+                        {isBn
+                          ? `প্রোডাক্ট বৈশিষ্ট্য / স্পেসিফিকেশন (${(productDraft.specs ?? []).length}/12)`
+                          : `Product Specifications / Features (${(productDraft.specs ?? []).length}/12)`}
+                      </div>
+                      <p className="text-[11px] text-[#7A5C69]">
+                        {isBn
+                          ? "যেমন: Material / উপাদান, Fit / সাইজ, Care / যত্ন, Origin — প্রতিটি প্রোডাক্টের 'বৈশিষ্ট্য' ট্যাবে দেখা যাবে।"
+                          : "Shown inside the product's Specifications tab (e.g., Material, Size/Fit, Care, Origin)."}
+                      </p>
+                    </div>
+                    {(productDraft.specs ?? []).length < 12 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProductDraft((prev) => ({
+                            ...prev,
+                            specs: [
+                              ...(prev.specs ?? []),
+                              { label: "", value: "" },
+                            ],
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-[#F3C6D6] rounded-md text-xs font-medium text-[#5C0A2B] hover:border-[#C2255C] cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5 text-[#C2255C]" />
+                        <span>{isBn ? "বৈশিষ্ট্য যোগ করুন" : "Add Feature"}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {(productDraft.specs ?? []).length === 0 ? (
+                    <div className="p-3 bg-white border border-dashed border-[#E8A9C3] rounded-md flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A5C69]">
+                      <span>
+                        {isBn
+                          ? "এখনো কোনো বৈশিষ্ট্য যোগ করা হয়নি।"
+                          : "No specifications added yet."}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProductDraft((prev) => ({
+                            ...prev,
+                            specs: [
+                              { label: "Material", value: "Pure Silk / Handloom" },
+                              { label: "Craftsmanship", value: "Hand-inspected finish" },
+                              { label: "Care", value: "Dry clean recommended" },
+                            ],
+                          }))
+                        }
+                        className="px-2.5 py-1 bg-[#FFEAF2] text-[#5C0A2B] font-medium rounded border border-[#F2BDD2] hover:border-[#C2255C] cursor-pointer"
+                      >
+                        {isBn ? "নমুনা বৈশিষ্ট্য বসান" : "Insert Starter Specs"}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {(productDraft.specs ?? []).map((spec, idx) => (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white border border-[#F3C6D6] rounded-md p-2"
+                        >
+                          <div className="sm:col-span-4">
+                            <input
+                              type="text"
+                              maxLength={80}
+                              value={spec.label}
+                              onChange={(e) =>
+                                setProductDraft((prev) => ({
+                                  ...prev,
+                                  specs: (prev.specs ?? []).map((item, sIdx) =>
+                                    sIdx === idx
+                                      ? { ...item, label: e.target.value }
+                                      : item
+                                  ),
+                                }))
+                              }
+                              placeholder={isBn ? "বৈশিষ্ট্যের নাম (যেমন: Material)" : "Label (e.g. Material)"}
+                              className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#F3C6D6] rounded focus:border-[#C2255C] focus:outline-none"
+                            />
+                          </div>
+                          <div className="sm:col-span-7">
+                            <input
+                              type="text"
+                              maxLength={160}
+                              value={spec.value}
+                              onChange={(e) =>
+                                setProductDraft((prev) => ({
+                                  ...prev,
+                                  specs: (prev.specs ?? []).map((item, sIdx) =>
+                                    sIdx === idx
+                                      ? { ...item, value: e.target.value }
+                                      : item
+                                  ),
+                                }))
+                              }
+                              placeholder={isBn ? "বিস্তারিত মান (যেমন: 100% Pure Muslin)" : "Value (e.g. 100% Pure Muslin)"}
+                              className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#F3C6D6] rounded focus:border-[#C2255C] focus:outline-none"
+                            />
+                          </div>
+                          <div className="sm:col-span-1 flex justify-end">
+                            <button
+                              type="button"
+                              aria-label="Remove specification"
+                              onClick={() =>
+                                setProductDraft((prev) => ({
+                                  ...prev,
+                                  specs: (prev.specs ?? []).filter(
+                                    (_, sIdx) => sIdx !== idx
+                                  ),
+                                }))
+                              }
+                              className="p-1.5 text-[#991B1B] hover:bg-[#FCE4EC] rounded cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="pt-1">
+                    <label className="block text-xs font-medium text-[#5C0A2B] mb-1">
+                      {isBn ? "ডেলিভারি তথ্য (Delivery Note)" : "Delivery Note"}
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={240}
+                      value={productDraft.deliveryNote ?? ""}
+                      onChange={(e) =>
+                        setProductDraft((prev) => ({
+                          ...prev,
+                          deliveryNote: e.target.value,
+                        }))
+                      }
+                      placeholder={
+                        isBn
+                          ? "যেমন: ঢাকায় ১৮-২৪ ঘণ্টা · ক্যাশ অন ডেলিভারি"
+                          : "e.g. Express Dhaka courier · Cash on Delivery available"
                       }
                       className="w-full px-3 py-2 text-xs bg-white border border-[#F3C6D6] rounded-md focus:border-[#C2255C] focus:outline-none"
                     />

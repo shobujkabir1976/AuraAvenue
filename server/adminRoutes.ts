@@ -25,10 +25,13 @@ const ALLOWED_ORDER_STATUSES = [
 
 const ALLOWED_CATEGORIES = [
   "apparel",
-  "horology",
+  "makeup",
+  "skincare",
   "fragrance",
-  "audio",
+  "electronics",
   "leather",
+  "horology",
+  "audio",
   "living",
 ] as const;
 
@@ -523,6 +526,12 @@ function sanitizeSettingsBody(raw: Record<string, unknown>): Record<string, unkn
   }
   if (typeof raw.aboutPhone === "string") {
     clean.aboutPhone = clampString(raw.aboutPhone, 120);
+  }
+  if (typeof raw.whatsappNumber === "string") {
+    clean.whatsappNumber = clampString(raw.whatsappNumber, 30);
+  }
+  if (typeof raw.aboutImageUrl === "string" && raw.aboutImageUrl.trim()) {
+    clean.aboutImageUrl = raw.aboutImageUrl.trim().slice(0, 450000);
   }
   return clean;
 }
